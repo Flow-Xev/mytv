@@ -1,0 +1,5 @@
+# Python packages for the tools in this folder. tribute.py runs inside
+# Blender (`blender -b -P tools/tribute.py`), which brings bpy, bmesh and
+# mathutils; fontTools makes the static Antonio weights it uses.
+# The app itself is Gradle: its dependencies are in gradle/libs.versions.toml.
+fonttools
