@@ -13,8 +13,8 @@ android {
         // Android TV 8.0: the first with preview channels and Watch Next, which the home screen is built from.
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
+        versionName = System.getenv("VERSION_NAME") ?: "0.1.0"
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
     }
 
@@ -26,6 +26,17 @@ android {
             val key = File(System.getProperty("user.home"), ".android/debug.keystore")
             if (key.exists()) storeFile = key
         }
+        // CI release key (env), so updates install over each other.
+        create("ci") {
+            val ks = System.getenv("KEYSTORE_FILE")
+            if (ks != null) {
+                storeFile = File(ks)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+                storeType = System.getenv("KEYSTORE_TYPE") ?: "pkcs12"
+            }
+        }
     }
 
     buildTypes {
@@ -34,7 +45,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (System.getenv("KEYSTORE_FILE") != null) signingConfigs.getByName("ci")
+                else signingConfigs.getByName("debug")
         }
     }
 
